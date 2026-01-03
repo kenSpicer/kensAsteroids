@@ -7,6 +7,8 @@ import pygame.locals as pgl
 from logger import log_state
 import constants
 from player import *
+from asteroid import *
+from asteroidfield import *
 
  
 SCREEN_WIDTH = 1280
@@ -27,10 +29,15 @@ def main():
     print(f'Screen height: {SCREEN_HEIGHT}')
     pg.init()
     myClock = pg.time.Clock() 
-    dt = 0.0
-    screen = pygame.display.set_mode(size=(SCREEN_WIDTH, SCREEN_HEIGHT)) 
+    screen = pg.display.set_mode(size=(SCREEN_WIDTH, SCREEN_HEIGHT)) 
+    updatable = pg.sprite.Group()
+    drawable = pg.sprite.Group()
+    asteroids = pg.sprite.Group()
+    Player.containers = (updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = (updatable) 
     player = Player(SCREEN_WIDTH/2, SCREEN_HEIGHT/2)
-    #screen = pg.display.set_mode((800, 800))
+    asteroidfield = AsteroidField()
     pg.display.set_caption('Kens Asteroids')
 
     while True:
@@ -43,10 +50,9 @@ def main():
         screen.fill('black')
         elapsedTime = myClock.tick(60)
         dt = elapsedTime/1000 
-        player.update(dt)
-        player.draw(screen)
-        # print(f'Elapsed time is {elapsedTime}')
-        # print(f'{dt}')
+        updatable.update(dt)
+        for d in drawable:
+            d.draw(screen)
         pg.display.flip()
 
 if __name__=='__main__':
