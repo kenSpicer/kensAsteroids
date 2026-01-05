@@ -4,11 +4,13 @@
 
 import pygame as pg
 import pygame.locals as pgl
-from logger import log_state
+from logger import log_state, log_event
 import constants
 from player import *
 from asteroid import *
 from asteroidfield import *
+from shot import *
+from circleshape import *
 
  
 SCREEN_WIDTH = 1280
@@ -33,9 +35,11 @@ def main():
     updatable = pg.sprite.Group()
     drawable = pg.sprite.Group()
     asteroids = pg.sprite.Group()
+    shots = pg.sprite.Group()
     Player.containers = (updatable, drawable)
     Asteroid.containers = (asteroids, updatable, drawable)
-    AsteroidField.containers = (updatable) 
+    AsteroidField.containers = (updatable)
+    Shot.containers = (shots, updatable, drawable)
     player = Player(SCREEN_WIDTH/2, SCREEN_HEIGHT/2)
     asteroidfield = AsteroidField()
     pg.display.set_caption('Kens Asteroids')
@@ -51,6 +55,11 @@ def main():
         elapsedTime = myClock.tick(60)
         dt = elapsedTime/1000 
         updatable.update(dt)
+        for a in asteroids:
+            if a.collides_with(player):
+                log_event('player_hit')
+                print("Game over!")
+                exit()
         for d in drawable:
             d.draw(screen)
         pg.display.flip()

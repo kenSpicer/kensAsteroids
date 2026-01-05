@@ -1,6 +1,7 @@
 import pygame
 from constants import *
 from circleshape import *
+from shot import *
 #from constants import *
 
 
@@ -9,35 +10,11 @@ from circleshape import *
 # Added here to overcome import problems
 #=================================================
 
-#class CircleShape(pygame.sprite.Sprite):
-    #def __init__(self, x, y, radius):
-        ## we will be using this later
-        #if hasattr(self, "containers"):
-            #super().__init__(self.containers)
-        #else:
-            #super().__init__()
-
-        #self.position = pygame.Vector2(x, y)
-        #self.velocity = pygame.Vector2(0, 0)
-        #self.radius = radius
-
-    #def draw(self, screen):
-        ## sub-classes must override
-        #points = self.triangle()
-        #pygame.draw.polygon(screen, white, points, width=2)
-        #pass
-
-    #def update(self, dt):
-        ## sub-classes must override
-        #pass
-
-#===============================================
-
 class Player(CircleShape):
     def __init__(self, x, y):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation = 0
-        #self.timer = 0
+        self.timer = 0
     
     def triangle(self):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -67,6 +44,8 @@ class Player(CircleShape):
             self.move(-dt)
         if keys[pygame.K_w]:
             self.move(dt)
+        if keys[pygame.K_SPACE]:
+            self.shoot()
             
             
             
@@ -75,9 +54,12 @@ class Player(CircleShape):
         rotated_vector = unit_vector.rotate(self.rotation)
         rotated_with_speed_vector = rotated_vector * PLAYER_SPEED * dt
         self.position += rotated_with_speed_vector
-    
         
         
-
-#=============================================
-
+    def shoot(self):
+        if self.timer <= 0:
+            shot = Shot(self.position.x, self.position.y)
+            shot.velocity = pygame.Vector2(0,1)
+            shot.velocity = shot.velocity.rotate(self.rotation)
+            shot.velocity *= PLAYER_SHOOT_SPEED
+            self.timer = PLAYER_SHOOT_COOLDOWN
