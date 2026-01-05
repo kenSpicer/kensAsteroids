@@ -57,7 +57,7 @@ class Player(CircleShape):
         
         
     def shoot(self):
-        if self.timer <= 0:
+        if self.timer >= 0:
             shot = Shot(self.position.x, self.position.y)
             shot.velocity = pygame.Vector2(0,1)
             shot.velocity = shot.velocity.rotate(self.rotation)
